@@ -28,6 +28,7 @@ Learn how cookies work, how they get stretched into tracking systems, and why de
 
 - [The Web Cookie Book](web-cookie-book.html) — start here for the guided reading path
 - [How cookies work](how-cookies-work.html) — the mechanics: `Set-Cookie`, scope, expiry, and browser inspection
+- [Cookie syncing](cookie-syncing.html) — how trackers exchange IDs by passing them through ordinary web requests
 - [World famous cookies](world-famous-cookies.html) — recognizable examples from large web platforms
 - [Evercookie tracking](evercookie.html) — how identifiers get copied across multiple browser stores
 - [Respawning cookies](respawning-cookies.html) — how Safari Cookie Cleaner detects repeated identifiers and clears site data
