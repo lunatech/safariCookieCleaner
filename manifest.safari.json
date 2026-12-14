@@ -19,6 +19,7 @@
 		"default_title": "Safari Cookie Cleaner",
 		"default_popup": "interface/popup/cookie-list.html"
 	},
+	"devtools_page": "interface/devtools/devtool.html",
 	"options_ui": {
 		"page": "interface/options/options.html"
 	},

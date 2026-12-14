@@ -25,6 +25,12 @@ body {
   color: var(--primary-text-color);
 }
 
+body[data-inspector] {
+  width: auto;
+  max-width: 420px;
+  max-height: none;
+}
+
 button,
 select {
   font: inherit;

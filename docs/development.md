@@ -80,6 +80,13 @@ This covers building the extension, running it locally in Safari, and reading it
 5. Enable the extension: **Safari > Settings > Extensions**, turn on **Safari Cookie Cleaner**, then grant it access to the sites you want to test.
 6. Open the extension's toolbar icon to load the popup, click **Delete current site**, **Delete this subdomain only**, or the auto-delete buttons to exercise the flows, and open **Manage automation** to reach the options page.
 
+## Test the Web Inspector panel on macOS
+
+1. Rebuild the Safari payload and reinstall the macOS app using the steps above. Use Safari 16 or later for the panel.
+2. Open a regular website in Safari and press **Option–Command–I**. Select **Safari Cookie Cleaner** in Web Inspector’s tab bar. It isn't a separate item in the Develop menu.
+3. If access is blocked, allow the extension to access the site from Safari’s toolbar, then click **Check site access** in the panel.
+4. Navigate the inspected tab to a different test site. Check that the panel shows the new hostname, then try a cleanup on test cookies. The panel uses the inspected tab’s cookie store, even when another Safari tab is active.
+
 ## Debugging: reading extension logs in Safari's console
 
 All of the instrumentation added for debugging is plain `console.log`/`console.error` output tagged with a component prefix:

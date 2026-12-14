@@ -17,6 +17,7 @@ import {
   scanTabForEvercookies,
 } from '../core/evercookieScanner.js';
 import { CleanupScopes, getScopeDetails } from '../core/urlScope.js';
+import { getInspectorConnection } from '../devtools/panelConnection.js';
 import { BrowserDetector } from '../lib/browserDetector.js';
 import { GenericStorageHandler } from '../lib/genericStorageHandler.js';
 import { PermissionHandler } from '../lib/permissionHandler.js';
@@ -26,6 +27,7 @@ const browserDetector = new BrowserDetector();
 const storageHandler = new GenericStorageHandler(browserDetector);
 const automationStorage = new AutomationStorage(storageHandler);
 const permissionHandler = new PermissionHandler(browserDetector);
+const inspector = getInspectorConnection(browserDetector.getApi());
 
 const NEVER = 'never';
 const POPUP_CADENCE_OPTIONS = [
@@ -58,6 +60,9 @@ const state = {
 
 const elements = {};
 let footerRevertTimer = null;
+let tabLoad = Promise.resolve();
+let tabLoadPending = false;
+let tabLoadVersion = 0;
 
 function logPopupEvent(event, details = {}) {
   console.log('[SafariCookieCleaner][popup]', event, details);
@@ -72,9 +77,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   setupSwipe(elements.siteRowContent, ManualCleanupModes.Site);
   setupSwipe(elements.subdomainRowContent, ManualCleanupModes.Subdomain);
   setupSwipe(elements.respawnRowContent, ManualCleanupModes.Respawn);
+  if (inspector) {
+    document.body.dataset.inspector = '';
+    elements.permissionCard.querySelector('p').textContent =
+      'Allow access to this site from Safari’s toolbar, then check again here.';
+    elements.requestPermission.textContent = 'Check site access';
+    inspector.onNavigated?.addListener(reloadInspectedTab);
+    reloadInspectedTab();
+  }
   await updateTheme();
   watchSystemTheme();
-  await loadCurrentTab();
+  if (!inspector) {
+    await loadCurrentTab();
+  }
 });
 
 function cacheElements() {
@@ -117,6 +132,10 @@ function cacheElements() {
 
 function bindEvents() {
   elements.requestPermission.addEventListener('click', async () => {
+    if (inspector) {
+      reloadInspectedTab();
+      return;
+    }
     if (!state.currentTab) {
       return;
     }
@@ -225,7 +244,15 @@ function bindEvents() {
 
   elements.manageAutomation.addEventListener('click', async () => {
     logPopupEvent('Manage automation clicked');
-    await browserDetector.getApi().runtime.openOptionsPage();
+    if (inspector) {
+      try {
+        await inspector.request('openOptions');
+      } catch (error) {
+        showTransientFooter(error.message);
+      }
+    } else {
+      await browserDetector.getApi().runtime.openOptionsPage();
+    }
   });
 }
 
@@ -242,9 +269,32 @@ function watchSystemTheme() {
     });
 }
 
+function reloadInspectedTab() {
+  const version = ++tabLoadVersion;
+  tabLoadPending = true;
+  clearTimeout(footerRevertTimer);
+  setRowsDisabled(true);
+  tabLoad = tabLoad.then(async () => {
+    if (version !== tabLoadVersion) {
+      return;
+    }
+    state.hasPermission = false;
+    await loadCurrentTab();
+    if (version === tabLoadVersion) {
+      tabLoadPending = false;
+      setRowsDisabled(!state.hasPermission);
+      if (state.hasPermission) {
+        renderRespawnRow();
+      }
+    }
+  });
+}
+
 async function loadCurrentTab() {
   try {
-    state.currentTab = await getCurrentTab();
+    state.currentTab = inspector
+      ? await inspector.request('getTab')
+      : await getCurrentTab();
     logPopupEvent('Resolved current tab', {
       currentTab: state.currentTab,
     });
@@ -252,7 +302,10 @@ async function loadCurrentTab() {
       showUnsupportedState('Open a website in Safari to clean its cookies.');
       return;
     }
-    if (!permissionHandler.canHavePermissions(state.currentTab.url)) {
+    if (
+      !permissionHandler.canHavePermissions(state.currentTab.url) ||
+      (inspector && !/^https?:\/\//.test(state.currentTab.url))
+    ) {
       showUnsupportedState(
         'Safari Cookie Cleaner works on regular websites, not internal Safari pages.'
       );
@@ -268,7 +321,12 @@ async function loadCurrentTab() {
     await refreshPermissionsAndRules();
   } catch (error) {
     console.error('Failed to load the current tab', error);
-    showUnsupportedState('Safari did not provide an active website.');
+    if (inspector) {
+      state.hasPermission = false;
+    }
+    showUnsupportedState(
+      inspector ? error.message : 'Safari did not provide an active website.'
+    );
   }
 }
 
@@ -288,9 +346,9 @@ async function refreshPermissionsAndRules() {
     return;
   }
 
-  state.hasPermission = await permissionHandler.checkPermissions(
-    state.currentTab.url
-  );
+  state.hasPermission = inspector
+    ? await inspector.request('checkPermissions', state.currentTab)
+    : await permissionHandler.checkPermissions(state.currentTab.url);
   logPopupEvent('Permission check completed', {
     currentTabUrl: state.currentTab.url,
     hasPermission: state.hasPermission,
@@ -343,6 +401,16 @@ async function refreshCookieCounts() {
     return;
   }
 
+  if (inspector) {
+    const tab = state.currentTab;
+    const counts = await inspector.request('countCookies', tab);
+    if (state.currentTab === tab) {
+      state.siteCookieCount = counts.siteCount;
+      state.subdomainCookieCount = counts.subdomainCount;
+    }
+    return;
+  }
+
   const cookies = await getCookiesForCurrentTab(
     browserDetector,
     state.currentTab,
@@ -371,7 +439,7 @@ async function refreshEvercookieScan() {
     return;
   }
 
-  if (!browserDetector.getApi().scripting?.executeScript) {
+  if (!inspector && !browserDetector.getApi().scripting?.executeScript) {
     logPopupEvent('Evercookie scan skipped', {
       reason: 'scripting API unavailable',
     });
@@ -381,8 +449,14 @@ async function refreshEvercookieScan() {
     return;
   }
 
+  const tab = state.currentTab;
   try {
-    const scan = await scanTabForEvercookies(browserDetector, state.currentTab);
+    const scan = inspector
+      ? await inspector.request('scanStorage', tab)
+      : await scanTabForEvercookies(browserDetector, tab);
+    if (state.currentTab !== tab) {
+      return;
+    }
     logPopupEvent('Evercookie scan completed', {
       currentTabUrl: state.currentTab.url,
       populatedMechanisms: scan.populatedMechanisms,
@@ -395,6 +469,9 @@ async function refreshEvercookieScan() {
     }));
     state.respawnValueCount = state.respawnEntries.length;
   } catch (error) {
+    if (state.currentTab !== tab) {
+      return;
+    }
     console.error('Evercookie scan failed', error);
     logPopupEvent('Evercookie scan failed', {
       currentTabUrl: state.currentTab.url,
@@ -643,7 +720,7 @@ function renderRows() {
 }
 
 async function handlePickerChange(scope, picker) {
-  if (!state.currentTab || !state.hasPermission) {
+  if (tabLoadPending || !state.currentTab || !state.hasPermission) {
     return;
   }
 
@@ -666,7 +743,7 @@ async function handlePickerChange(scope, picker) {
 }
 
 async function handleRespawnPickerChange() {
-  if (!state.currentTab || !state.hasPermission) {
+  if (tabLoadPending || !state.currentTab || !state.hasPermission) {
     return;
   }
 
@@ -690,7 +767,7 @@ async function handleRespawnPickerChange() {
 }
 
 async function runManualCleanup(mode) {
-  if (!state.currentTab || !state.hasPermission) {
+  if (tabLoadPending || !state.currentTab || !state.hasPermission) {
     return;
   }
 
@@ -710,16 +787,19 @@ async function runManualCleanup(mode) {
   });
 
   const buttons = getButtonsForCleanupMode(mode);
+  const tab = state.currentTab;
   await withBusy(buttons, async () => {
-    const result = await deleteCookiesForCurrentTab(
-      browserDetector,
-      state.currentTab,
-      cleanupScope
-    );
+    const result = inspector
+      ? await inspector.request('deleteCookies', tab, cleanupScope)
+      : await deleteCookiesForCurrentTab(browserDetector, tab, cleanupScope);
 
     if (shouldClearStorage) {
       try {
-        await clearPageStorageForTab(browserDetector, state.currentTab);
+        if (inspector) {
+          await inspector.request('clearStorage', tab);
+        } else {
+          await clearPageStorageForTab(browserDetector, tab);
+        }
       } catch (error) {
         console.error('Failed to clear page storage', error);
         logPopupEvent('Manual storage clear failed', {
@@ -729,6 +809,9 @@ async function runManualCleanup(mode) {
       }
     }
 
+    if (tabLoadPending || state.currentTab !== tab) {
+      return;
+    }
     logPopupEvent('Manual cleanup finished', {
       mode,
       cleanupScope,
@@ -976,7 +1059,7 @@ async function withBusy(buttons, work) {
     showTransientFooter(error.message || 'That action failed.');
   } finally {
     activeButtons.forEach(button => {
-      button.disabled = false;
+      button.disabled = !!inspector && (tabLoadPending || !state.hasPermission);
     });
     logPopupEvent('Busy action finished', {
       buttonLabel: originalLabel,
@@ -985,6 +1068,7 @@ async function withBusy(buttons, work) {
 }
 
 function setRowsDisabled(disabled) {
+  disabled ||= tabLoadPending;
   elements.siteClear.disabled = disabled;
   elements.subdomainClear.disabled = disabled;
   elements.deleteRespawn.disabled = disabled;

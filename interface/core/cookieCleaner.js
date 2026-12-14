@@ -170,8 +170,23 @@ export function filterCookiesForRule(cookies, rule) {
 export async function getCookiesForCurrentTab(
   browserDetector,
   tab,
-  reason = 'current-tab fetch'
+  reason = 'current-tab fetch',
+  onlyTabStore = false
 ) {
+  if (onlyTabStore) {
+    const stores = await getAllCookieStores(browserDetector);
+    const store = stores.find(candidate => candidate.tabIds?.includes(tab.id));
+    if (!store) {
+      throw new Error(
+        'Safari did not identify the inspected tab’s cookie store.'
+      );
+    }
+    return getAllCookies(
+      browserDetector,
+      { url: tab.url, storeId: store.id },
+      reason
+    );
+  }
   return getAllCookiesAcrossStores(
     browserDetector,
     {
@@ -181,11 +196,17 @@ export async function getCookiesForCurrentTab(
   );
 }
 
-export async function deleteCookiesForCurrentTab(browserDetector, tab, scope) {
+export async function deleteCookiesForCurrentTab(
+  browserDetector,
+  tab,
+  scope,
+  onlyTabStore = false
+) {
   const cookies = await getCookiesForCurrentTab(
     browserDetector,
     tab,
-    'manual cleanup'
+    'manual cleanup',
+    onlyTabStore
   );
   const cookiesToDelete = filterCookiesForManualCleanup(
     cookies,
