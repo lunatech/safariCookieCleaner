@@ -32,7 +32,8 @@ xcuserdata/
 .DS_Store
 /scratch/
 
-# Beads / Dolt files (added by bd init)
+# Local Beads state
+.beads/
 .dolt/
 *.db
 .beads-credential-key
