@@ -1,4 +1,4 @@
-name: grunt ESLint
+name: ESLint
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Test
-        run: grunt exec:lint
+      - name: Lint
+        run: npm run lint
