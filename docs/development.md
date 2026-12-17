@@ -87,13 +87,6 @@ open -R "build/DerivedData-mac/Build/Products/Debug/Safari Cookie Cleaner.app"
 6. Check **Safari > Settings > Extensions**. Turn on **Safari Cookie Cleaner** if it is off. Grant access to your test site if Safari asks.
 7. Open the toolbar popup on the test site to check that the extension loads.
 
-## Test the Web Inspector panel on macOS
-
-1. Rebuild the Safari payload and reinstall the macOS app using the steps above. Use Safari 16 or later for the panel.
-2. Open a regular website in Safari and press **Option–Command–I**. Select **Safari Cookie Cleaner** in Web Inspector’s tab bar. It isn't a separate item in the Develop menu.
-3. If access is blocked, allow the extension to access the site from Safari’s toolbar, then click **Check site access** in the panel.
-4. Navigate the inspected tab to a different test site. Check that the panel shows the new hostname, then try a cleanup on test cookies. The panel uses the inspected tab’s cookie store, even when another Safari tab is active.
-
 ## Debugging: reading extension logs in Safari's console
 
 All of the instrumentation added for debugging is plain `console.log`/`console.error` output tagged with a component prefix:

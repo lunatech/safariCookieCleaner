@@ -8,7 +8,6 @@ import {
   isRuleAlarmName,
 } from './interface/core/cleanupRules.js';
 import { deleteCookiesForRule } from './interface/core/cookieCleaner.js';
-import { registerInspectorMessages } from './interface/devtools/panelBackground.js';
 import { BrowserDetector } from './interface/lib/browserDetector.js';
 import { Browsers } from './interface/lib/browsers.js';
 import { GenericStorageHandler } from './interface/lib/genericStorageHandler.js';
@@ -17,7 +16,6 @@ const browserDetector = new BrowserDetector();
 const storageHandler = new GenericStorageHandler(browserDetector);
 const automationStorage = new AutomationStorage(storageHandler);
 const api = browserDetector.getApi();
-registerInspectorMessages(browserDetector);
 
 (async function initBackground() {
   console.log('starting background script');
