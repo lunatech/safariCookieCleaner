@@ -7,6 +7,7 @@
  */
 function show(platform, enabled, useSettingsInsteadOfPreferences) {
   document.body.classList.add(`platform-${platform}`);
+  document.body.classList.remove('state-error');
 
   if (useSettingsInsteadOfPreferences) {
     document.getElementsByClassName('platform-mac state-on')[0].innerText =
@@ -27,6 +28,11 @@ function show(platform, enabled, useSettingsInsteadOfPreferences) {
     document.body.classList.remove('state-on');
     document.body.classList.remove('state-off');
   }
+}
+
+function showError(message) {
+  document.body.classList.add('state-error');
+  document.querySelector('.state-error').textContent = message;
 }
 
 /**

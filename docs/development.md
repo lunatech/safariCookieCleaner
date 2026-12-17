@@ -28,13 +28,13 @@ This covers building the extension, running it locally in Safari, and reading it
    npm run test:core
    ```
 
-3. Configure your own Apple signing certificate. This project is not distributed by Apple, so the checked-in Xcode project has no usable signing identity for anyone but the original author: open `safari/Cookie-Editor/Cookie-Editor.xcodeproj` in Xcode, select each target (macOS App, macOS Extension, iOS App, iOS Extension), and under **Signing & Capabilities** set **Team** to your own Apple Developer account. `xcodebuild` will fail to sign the build until this is set.
+3. Configure your own Apple signing certificate. This project is not distributed by Apple, so the checked-in Xcode project has no usable signing identity for anyone but the original author: open `safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj` in Xcode, select each target (macOS App, macOS Extension, iOS App, iOS Extension), and under **Signing & Capabilities** set **Team** to your own Apple Developer account. `xcodebuild` will fail to sign the build until this is set.
 
 4. Build the macOS app from the CLI:
 
    ```bash
    xcodebuild \
-     -project safari/Cookie-Editor/Cookie-Editor.xcodeproj \
+     -project safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj \
      -scheme "Safari Cookie Cleaner (macOS)" \
      -configuration Debug \
      build
@@ -44,7 +44,7 @@ This covers building the extension, running it locally in Safari, and reading it
 
    ```bash
    xcodebuild \
-     -project safari/Cookie-Editor/Cookie-Editor.xcodeproj \
+     -project safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj \
      -scheme "Safari Cookie Cleaner (iOS)" \
      -configuration Debug \
      -destination "generic/platform=iOS" \
@@ -64,7 +64,7 @@ If you already have the new `Safari Cookie Cleaner.app`, skip to [Install the ap
 ```bash
 ./node_modules/.bin/grunt build-safari
 xcodebuild \
-  -project safari/Cookie-Editor/Cookie-Editor.xcodeproj \
+  -project safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj \
   -scheme "Safari Cookie Cleaner (macOS)" \
   -configuration Debug \
   -derivedDataPath build/DerivedData-mac \

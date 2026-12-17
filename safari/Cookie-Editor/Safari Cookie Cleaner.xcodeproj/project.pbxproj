@@ -393,7 +393,7 @@
 					};
 				};
 			};
-			buildConfigurationList = C9D61EE229BBF85900399458 /* Build configuration list for PBXProject "Cookie-Editor" */;
+			buildConfigurationList = C9D61EE229BBF85900399458 /* Build configuration list for PBXProject "Safari Cookie Cleaner" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -484,7 +484,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Fix for machines using nvm\nif [[ -s \"$HOME/.nvm/nvm.sh\" ]]; then\n    . \"$HOME/.nvm/nvm.sh\"\nelif [[ -x \"$(command -v brew)\" && -s \"$(brew --prefix nvm)/nvm.sh\" ]]; then\n    . \"$(brew --prefix nvm)/nvm.sh\"\nfi\n\n\"$PROJECT_DIR/../../node_modules/.bin/grunt\" build-safari\n";
+			shellScript = "# Make Homebrew-installed Node available to Xcode's restricted PATH\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\n\n# Fix for machines using nvm\nif [[ -s \"$HOME/.nvm/nvm.sh\" ]]; then\n    . \"$HOME/.nvm/nvm.sh\"\nelif [[ -x \"$(command -v brew)\" && -s \"$(brew --prefix nvm)/nvm.sh\" ]]; then\n    . \"$(brew --prefix nvm)/nvm.sh\"\nfi\n\n\"$PROJECT_DIR/../../node_modules/.bin/grunt\" build-safari\n";
 		};
 		C9D2F77E2ABFCF40003C6560 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -501,7 +501,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Fix for machines using nvm\nif [[ -s \"$HOME/.nvm/nvm.sh\" ]]; then\n    . \"$HOME/.nvm/nvm.sh\"\nelif [[ -x \"$(command -v brew)\" && -s \"$(brew --prefix nvm)/nvm.sh\" ]]; then\n    . \"$(brew --prefix nvm)/nvm.sh\"\nfi\n\n\"$PROJECT_DIR/../../node_modules/.bin/grunt\" build-safari\n";
+			shellScript = "# Make Homebrew-installed Node available to Xcode's restricted PATH\nexport PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\"\n\n# Fix for machines using nvm\nif [[ -s \"$HOME/.nvm/nvm.sh\" ]]; then\n    . \"$HOME/.nvm/nvm.sh\"\nelif [[ -x \"$(command -v brew)\" && -s \"$(brew --prefix nvm)/nvm.sh\" ]]; then\n    . \"$(brew --prefix nvm)/nvm.sh\"\nfi\n\n\"$PROJECT_DIR/../../node_modules/.bin/grunt\" build-safari\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -728,7 +728,7 @@
 					"-framework",
 					SafariServices,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner.extension";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner.extension;
 				PRODUCT_NAME = "Safari Cookie Cleaner Extension";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -759,7 +759,7 @@
 					"-framework",
 					SafariServices,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner.extension";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner.extension;
 				PRODUCT_NAME = "Safari Cookie Cleaner Extension";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -799,7 +799,7 @@
 					"-framework",
 					WebKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner;
 				PRODUCT_NAME = "Safari Cookie Cleaner";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -837,7 +837,7 @@
 					"-framework",
 					WebKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner;
 				PRODUCT_NAME = "Safari Cookie Cleaner";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -851,6 +851,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/Cookie-Editor.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
@@ -865,13 +866,13 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner.extension";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner.extension;
 				PRODUCT_NAME = "Safari Cookie Cleaner Extension";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -884,6 +885,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "macOS (Extension)/Cookie-Editor.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
@@ -898,13 +900,13 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner.extension";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner.extension;
 				PRODUCT_NAME = "Safari Cookie Cleaner Extension";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -919,6 +921,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "macOS (App)/Cookie-Editor.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
@@ -934,7 +938,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -942,7 +946,7 @@
 					"-framework",
 					WebKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner;
 				PRODUCT_NAME = "Safari Cookie Cleaner";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -956,6 +960,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "macOS (App)/Cookie-Editor.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 6;
 				DEAD_CODE_STRIPPING = YES;
@@ -971,7 +977,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 11.0;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.13.0;
 				OTHER_LDFLAGS = (
 					"-framework",
@@ -979,7 +985,7 @@
 					"-framework",
 					WebKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.lunatech.safaricookiecleaner";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lunatech.safaricookiecleaner;
 				PRODUCT_NAME = "Safari Cookie Cleaner";
 				SDKROOT = macosx;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -990,7 +996,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		C9D61EE229BBF85900399458 /* Build configuration list for PBXProject "Cookie-Editor" */ = {
+		C9D61EE229BBF85900399458 /* Build configuration list for PBXProject "Safari Cookie Cleaner" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				C9D61F3029BBF85A00399458 /* Debug */,

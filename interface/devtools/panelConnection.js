@@ -8,13 +8,16 @@ export function getInspectorConnection(api) {
   if (!devtools) {
     return null;
   }
-  const tabId = devtools.inspectedWindow?.tabId;
-
   return {
     onNavigated: devtools.network?.onNavigated,
     async request(action, tab, scope) {
+      // Safari may populate the inspected tab id after the panel is created.
+      // Read it for each request instead of capturing an early undefined value.
+      const tabId = devtools.inspectedWindow?.tabId;
       if (!Number.isInteger(tabId) || tabId < 0) {
-        throw new Error('Safari did not provide an inspected tab.');
+        throw new Error(
+          'Web Inspector could not identify this page. Open Safari Cookie Cleaner from the toolbar while this page is active.'
+        );
       }
       const response = await api.runtime.sendMessage({
         type: cleanupPanelMessage,

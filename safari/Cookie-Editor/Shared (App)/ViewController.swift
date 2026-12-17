@@ -38,7 +38,16 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
         SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { (state, error) in
             guard let state = state, error == nil else {
-                // Insert code to inform the user that something went wrong.
+                self.showExtensionError(
+                    error ?? NSError(
+                        domain: "SafariCookieCleaner",
+                        code: 1,
+                        userInfo: [
+                            NSLocalizedDescriptionKey:
+                                "Safari could not read the extension status.",
+                        ]
+                    )
+                )
                 return
             }
 
@@ -55,21 +64,36 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
 #if os(macOS)
-        if (message.body as! String != "open-preferences") {
-            return;
+        guard message.body as? String == "open-preferences" else {
+            return
         }
 
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
-            guard error == nil else {
-                // Insert code to inform the user that something went wrong.
+            guard let error = error else {
+                DispatchQueue.main.async {
+                    NSApplication.shared.terminate(nil)
+                }
                 return
             }
-
-            DispatchQueue.main.async {
-                NSApplication.shared.terminate(nil)
-            }
+            self.showExtensionError(error)
         }
 #endif
     }
 
+#if os(macOS)
+    private func showExtensionError(_ error: Error) {
+        guard
+            let data = try? JSONSerialization.data(
+                withJSONObject: [error.localizedDescription]
+            ),
+            let messages = String(data: data, encoding: .utf8)
+        else {
+            return
+        }
+
+        DispatchQueue.main.async {
+            self.webView.evaluateJavaScript("showError(\(messages)[0])")
+        }
+    }
+#endif
 }
