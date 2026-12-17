@@ -132,7 +132,6 @@ export class GenericCookieHandler extends EventEmitter {
   removeCookie(name, url, callback, isRecursive = false) {
     // Bad hack on safari because cookies needs to have the very exact same domain
     // to be able to delete it.
-    // TODO: Check if this hack is needed on devtools.
     if (!isRecursive) {
       this.getAllCookies(cookies => {
         for (const cookie of cookies) {

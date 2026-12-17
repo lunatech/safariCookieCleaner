@@ -49,6 +49,11 @@ body.state-off :is(.state-on, .state-unknown) {
   display: none;
 }
 
+body:not(.state-error) .state-error,
+body.state-error :is(.state-on, .state-off, .state-unknown) {
+  display: none;
+}
+
 .shell {
   max-width: 460px;
   display: grid;

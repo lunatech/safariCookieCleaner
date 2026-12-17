@@ -1,4 +1,4 @@
-name: grunt ESLint
+name: ESLint
 
 on:
   push:
@@ -12,10 +12,10 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [18.x]
+        node-version: [24.x, 26.x]
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Cache node modules
         id: cache-npm
@@ -37,12 +37,12 @@ jobs:
         run: npm list
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Test
-        run: grunt exec:lint
+      - name: Lint
+        run: npm run lint

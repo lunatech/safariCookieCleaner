@@ -1,6 +1,4 @@
-/**
- * interface/devtools/permissionHandler.js needs to be kept in sync to the functions in this file
- */
+/** Handles permission checks for extension pages. */
 export class PermissionHandler {
   /**
    * Constructs a PermissionHandler.
@@ -80,8 +78,7 @@ export class PermissionHandler {
       origins: testPermission.origins,
     });
 
-    // If we don't have access to the permission API, assume we have
-    // access. Safari devtools can't access the API.
+    // If the permission API is unavailable in this context, assume access.
     if (typeof this.browserDetector.getApi().permissions === 'undefined') {
       this.logPermissionEvent('Permission API unavailable; assuming access', {
         url: url,

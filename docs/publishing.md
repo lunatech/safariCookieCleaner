@@ -27,7 +27,7 @@ This app is not published on the App Store, TestFlight, or anywhere else today. 
 
    ```bash
    xcodebuild \
-     -project safari/Cookie-Editor/Cookie-Editor.xcodeproj \
+     -project safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj \
      -scheme "Safari Cookie Cleaner (iOS)" \
      -configuration Release \
      -destination "generic/platform=iOS" \
@@ -39,7 +39,7 @@ This app is not published on the App Store, TestFlight, or anywhere else today. 
 
    ```bash
    xcodebuild \
-     -project safari/Cookie-Editor/Cookie-Editor.xcodeproj \
+     -project safari/Cookie-Editor/Safari Cookie Cleaner.xcodeproj \
      -scheme "Safari Cookie Cleaner (macOS)" \
      -configuration Release \
      -destination "generic/platform=macOS" \

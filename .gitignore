@@ -31,3 +31,11 @@ xcuserdata/
 .ionide
 .DS_Store
 /scratch/
+
+# Local Beads state
+.beads/
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*

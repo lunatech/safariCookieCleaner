@@ -51,23 +51,6 @@ export class OptionsHandler extends EventEmitter {
   }
 
   /**
-   * Gets whether the devtools panel is enabled or not.
-   * @return {boolean} True if the devtools panel is enabled, otherwise false.
-   */
-  getDevtoolsEnabled() {
-    return this.options.devtoolsEnabled;
-  }
-  /**
-   * Sets whether the devtools panel is enabled or not.
-   * @param {boolean} devtoolsEnabled True if the devtools panel is enabled,
-   *     otherwise false.
-   */
-  setDevtoolsEnabled(devtoolsEnabled) {
-    this.options.devtoolsEnabled = devtoolsEnabled;
-    this.saveOptions();
-  }
-
-  /**
    * Gets whether the animations are enabled or not.
    * @return {boolean} True if the animations are enabled, otherwise false.
    */

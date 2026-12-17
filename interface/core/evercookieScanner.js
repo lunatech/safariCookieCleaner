@@ -23,9 +23,13 @@ export const StorageMechanisms = Object.freeze({
  * Must stay fully self-contained: executeScript serializes this function and
  * re-executes it in the page's world, so it cannot close over anything from
  * this module's scope.
+ * @param {string} [expectedUrl] Refuse to scan a different document URL.
  * @return {Promise<object>}
  */
-export async function collectPageStorage() {
+export async function collectPageStorage(expectedUrl) {
+  if (expectedUrl && location.href !== expectedUrl) {
+    return { wrongPage: true };
+  }
   const stores = {};
 
   stores.cookies = Object.fromEntries(
@@ -168,9 +172,13 @@ export function listPopulatedMechanisms(stores) {
  * Runs inside the inspected page, injected via chrome.scripting.executeScript,
  * to remove data from every storage mechanism collectPageStorage() can see.
  * Must stay fully self-contained for the same reason as collectPageStorage().
+ * @param {string} [expectedUrl] Refuse to clear a different document URL.
  * @return {Promise<{clearedMechanisms: string[]}>}
  */
-export async function clearPageStorage() {
+export async function clearPageStorage(expectedUrl) {
+  if (expectedUrl && location.href !== expectedUrl) {
+    return { wrongPage: true };
+  }
   const clearedMechanisms = [];
 
   try {
@@ -259,9 +267,10 @@ function getApi(browserDetector) {
  * required elsewhere in this codebase before touching the cookies API.
  * @param {BrowserDetector} browserDetector
  * @param {object} tab
+ * @param {string} [expectedUrl] URL required at injection time.
  * @return {Promise<{stores: object, populatedMechanisms: string[], respawnSignals: Array}>}
  */
-export async function scanTabForEvercookies(browserDetector, tab) {
+export async function scanTabForEvercookies(browserDetector, tab, expectedUrl) {
   const api = getApi(browserDetector);
   console.log(`${LOG_PREFIX} Starting scan`, { tabId: tab.id, url: tab.url });
 
@@ -275,9 +284,13 @@ export async function scanTabForEvercookies(browserDetector, tab) {
   const [injectionResult] = await api.scripting.executeScript({
     target: { tabId: tab.id },
     func: collectPageStorage,
+    ...(expectedUrl && { args: [expectedUrl] }),
   });
 
   const stores = injectionResult?.result || {};
+  if (stores.wrongPage) {
+    throw new Error('The inspected page changed before Safari could scan it.');
+  }
   const populatedMechanisms = listPopulatedMechanisms(stores);
   const respawnSignals = detectRespawnSignals(stores);
 
@@ -299,9 +312,14 @@ export async function scanTabForEvercookies(browserDetector, tab) {
  * callers should treat it as an explicit opt-in, not a default.
  * @param {BrowserDetector} browserDetector
  * @param {object} tab
+ * @param {string} [expectedUrl] URL required at injection time.
  * @return {Promise<{supported: boolean, clearedMechanisms: string[]}>}
  */
-export async function clearPageStorageForTab(browserDetector, tab) {
+export async function clearPageStorageForTab(
+  browserDetector,
+  tab,
+  expectedUrl
+) {
   const api = getApi(browserDetector);
   console.log(`${LOG_PREFIX} Clearing page storage`, {
     tabId: tab.id,
@@ -318,8 +336,12 @@ export async function clearPageStorageForTab(browserDetector, tab) {
   const [injectionResult] = await api.scripting.executeScript({
     target: { tabId: tab.id },
     func: clearPageStorage,
+    ...(expectedUrl && { args: [expectedUrl] }),
   });
 
+  if (injectionResult?.result?.wrongPage) {
+    throw new Error('The inspected page changed before Safari could clear it.');
+  }
   const clearedMechanisms = injectionResult?.result?.clearedMechanisms || [];
   console.log(`${LOG_PREFIX} Cleared page storage`, {
     tabId: tab.id,

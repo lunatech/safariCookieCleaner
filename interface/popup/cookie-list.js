@@ -268,7 +268,9 @@ async function loadCurrentTab() {
     await refreshPermissionsAndRules();
   } catch (error) {
     console.error('Failed to load the current tab', error);
-    showUnsupportedState('Safari did not provide an active website.');
+    showUnsupportedState(
+      error.message || 'Safari did not provide an active website.'
+    );
   }
 }
 
@@ -381,8 +383,12 @@ async function refreshEvercookieScan() {
     return;
   }
 
+  const tab = state.currentTab;
   try {
-    const scan = await scanTabForEvercookies(browserDetector, state.currentTab);
+    const scan = await scanTabForEvercookies(browserDetector, tab);
+    if (state.currentTab !== tab) {
+      return;
+    }
     logPopupEvent('Evercookie scan completed', {
       currentTabUrl: state.currentTab.url,
       populatedMechanisms: scan.populatedMechanisms,
@@ -395,6 +401,9 @@ async function refreshEvercookieScan() {
     }));
     state.respawnValueCount = state.respawnEntries.length;
   } catch (error) {
+    if (state.currentTab !== tab) {
+      return;
+    }
     console.error('Evercookie scan failed', error);
     logPopupEvent('Evercookie scan failed', {
       currentTabUrl: state.currentTab.url,
@@ -710,16 +719,17 @@ async function runManualCleanup(mode) {
   });
 
   const buttons = getButtonsForCleanupMode(mode);
+  const tab = state.currentTab;
   await withBusy(buttons, async () => {
     const result = await deleteCookiesForCurrentTab(
       browserDetector,
-      state.currentTab,
+      tab,
       cleanupScope
     );
 
     if (shouldClearStorage) {
       try {
-        await clearPageStorageForTab(browserDetector, state.currentTab);
+        await clearPageStorageForTab(browserDetector, tab);
       } catch (error) {
         console.error('Failed to clear page storage', error);
         logPopupEvent('Manual storage clear failed', {
@@ -729,6 +739,9 @@ async function runManualCleanup(mode) {
       }
     }
 
+    if (state.currentTab !== tab) {
+      return;
+    }
     logPopupEvent('Manual cleanup finished', {
       mode,
       cleanupScope,
@@ -976,7 +989,7 @@ async function withBusy(buttons, work) {
     showTransientFooter(error.message || 'That action failed.');
   } finally {
     activeButtons.forEach(button => {
-      button.disabled = false;
+      button.disabled = !state.hasPermission;
     });
     logPopupEvent('Busy action finished', {
       buttonLabel: originalLabel,
