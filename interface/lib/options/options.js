@@ -16,6 +16,5 @@ export class Options {
     this.extraInfo = ExtraInfos.Nothing;
     this.theme = Themes.Auto;
     this.buttonBarTop = false;
-    this.adsEnabled = true;
   }
 }
