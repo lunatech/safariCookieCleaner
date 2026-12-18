@@ -3,7 +3,7 @@ import { ExtraInfos } from './extraInfos.js';
 import { Themes } from './themes.js';
 
 /**
- * The Options class contains all the different options for Cookie-Editor.
+ * The Options class contains all the different options for Safari Cookie Cleaner.
  */
 export class Options {
   /**
