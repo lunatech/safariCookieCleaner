@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "Safari Cookie Cleaner",
 	"version": "1.13.0",
-	"author": "Moustachauve",
+	"author": "Lunatech",
 	"description": "Delete cookies for the current site or current subdomain, then keep selected Safari sites clean on a schedule.",
 	"offline_enabled": true,
 	"background": {
